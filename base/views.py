@@ -187,6 +187,7 @@ def project_detail(request, slug):
 # Sorts a project's technologies into groups for the case study sidebar.
 STACK_GROUPS = [
     ("Frontend", {"html", "html5", "css", "css3", "javascript", "bootstrap", "gsap", "scrolltrigger", "lenis",
+                  "react", "framer motion", "vite",
                   "three.js", "webgl", "canvas api", "view transitions api", "leaflet", "intl api", "bigint",
                   "responsive design", "ui/ux design"}),
     ("Backend", {"python", "django", "oop", "classes", "console app"}),
