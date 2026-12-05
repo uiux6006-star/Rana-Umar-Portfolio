@@ -229,6 +229,7 @@
 }
 
 .cs-story {
+    counter-reset: cs;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -241,6 +242,11 @@
     border: 1px solid var(--line);
     border-radius: 24px;
     background: rgb(var(--surface-rgb) / .85);
+}
+
+.cs-num::before {
+    counter-increment: cs;
+    content: counter(cs, decimal-leading-zero);
 }
 
 .cs-num {
@@ -382,6 +388,91 @@
 
 .cs-links a:hover { color: var(--accent); }
 .cs-links i { width: 18px; color: var(--accent); text-align: center; }
+
+/* Client review on a case study */
+.cs-review blockquote {
+    margin: 0 0 18px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.cs-review figcaption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cs-review img {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.cs-review strong { display: block; color: var(--text); }
+.cs-review small { color: var(--text-muted); }
+
+/* ---------- Related projects ---------- */
+
+.cs-related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cs-related-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgb(var(--surface-rgb) / .85);
+    color: var(--text);
+    text-decoration: none;
+    transition: translate .4s cubic-bezier(.2, .8, .2, 1), border-color .3s;
+}
+
+.cs-related-card:hover { translate: 0 -6px; border-color: rgb(var(--accent-rgb) / .45); color: var(--text); }
+
+.cs-related-card img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+}
+
+.cs-related-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px 20px;
+}
+
+.cs-related-body small {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.cs-related-body strong {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.cs-related-body em {
+    color: var(--accent);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+@media (max-width: 991px) { .cs-related { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 575px) { .cs-related { grid-template-columns: 1fr; } }
 
 /* ---------- Gallery ---------- */
 

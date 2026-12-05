@@ -23,12 +23,11 @@ from datetime import datetime, timedelta, timezone
 
 from django.core.cache import cache
 from django.http import JsonResponse
-from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-from . import profile
+from . import content, profile
 from .models import Project
 
 log = logging.getLogger(__name__)
@@ -148,8 +147,11 @@ def github_data(request):
 @require_GET
 @cache_control(max_age=300, public=True)
 def terminal_data(request):
-    projects = list(Project.objects.order_by("-created_at"))
-    skills = profile.skill_by_id()
+    projects = list(Project.public.order_by("-created_at"))
+    skills = content.skills()
+    by_id = {sk["id"]: sk for sk in skills}
+    site = content.site_settings()
+    tl = content.timeline()
 
     return JsonResponse({
         "name": "Rana Umar",
@@ -159,11 +161,9 @@ def terminal_data(request):
         "location": profile.LOCATION,
         "summary": profile.SUMMARY,
         "skills": [
-            {
-                "group": g["label"],
-                "items": [{"name": s["name"], "level": s["level"]} for s in profile.SKILLS if s["group"] == g["id"]],
-            }
-            for g in profile.SKILL_GROUPS
+            {"group": g["label"], "items": [{"name": sk["name"], "level": sk["level"]} for sk in skills if sk["group"] == g["id"]]}
+            for g in content.skill_groups()
+            if any(sk["group"] == g["id"] for sk in skills)
         ],
         "projects": [
             {
@@ -175,22 +175,22 @@ def terminal_data(request):
             }
             for p in projects if p.slug
         ],
-        "experience": profile.EXPERIENCE,
-        "education": profile.EDUCATION,
+        "experience": tl["experience"],
+        "education": tl["education"],
         "journey": [
-            {"title": j["title"], "skills": [skills[s]["name"] for s in j["skills"] if s in skills]}
+            {"title": j["title"], "skills": [by_id[s]["name"] for s in j["skills"] if s in by_id]}
             for j in profile.JOURNEY
         ],
-        "services": [{"name": s["name"], "text": s["text"]} for s in profile.SERVICES],
+        "services": [{"name": sv["name"], "text": sv["text"]} for sv in content.services()],
         "contact": {
-            "email": profile.EMAIL,
-            "whatsapp": f"https://wa.me/{profile.WHATSAPP_NUMBER}",
-            "github": profile.GITHUB_URL,
-            "linkedin": profile.LINKEDIN_URL,
-            "tiktok": profile.TIKTOK_URL,
+            "email": site["email"],
+            "whatsapp": site["whatsapp"],
+            "github": site["github"],
+            "linkedin": site["linkedin"],
+            "tiktok": site["tiktok"],
             "page": reverse("contact"),
         },
-        "cv": static(profile.CV_PATH),
+        "cv": site["cv_url"],
         "urls": {
             "projects": reverse("projects"),
             "about": reverse("about"),

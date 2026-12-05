@@ -1,14 +1,22 @@
-from . import profile
+from .content import site_settings
 
 
 def social_links(request):
-    """Social profile links for every template, set once in base/profile.py."""
+    """Website settings (CV, availability, headline) and social links for every
+    template, managed in the admin under "Website settings"."""
+
+    # The admin has its own pages; skip the query there.
+    if request.path.startswith("/admin/"):
+        return {}
+
+    site = site_settings()
     return {
+        "site": site,
         "social": {
-            "github": profile.GITHUB_URL,
-            "linkedin": profile.LINKEDIN_URL,
-            "tiktok": profile.TIKTOK_URL,
-            "whatsapp": f"https://wa.me/{profile.WHATSAPP_NUMBER}",
-            "email": profile.EMAIL,
-        }
+            "github": site["github"],
+            "linkedin": site["linkedin"],
+            "tiktok": site["tiktok"],
+            "whatsapp": site["whatsapp"],
+            "email": site["email"],
+        },
     }

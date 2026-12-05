@@ -63,7 +63,7 @@ About Me | Rana Umar Developer
                     <a href="{% url 'contact' %}" class="hp-btn hp-btn-primary">
                         Start a project <i class="fas fa-arrow-right"></i>
                     </a>
-                    <a href="{% static 'cv/Rana_Umar_CV.pdf' %}" class="hp-btn" download>
+                    <a href="{{ site.cv_url }}" class="hp-btn" download>
                         <i class="fas fa-download"></i> Download CV
                     </a>
                 </div>
@@ -188,7 +188,7 @@ About Me | Rana Umar Developer
                     <div><dt>Based in</dt><dd>Faisalabad, Pakistan</dd></div>
                     <div><dt>Focus</dt><dd>Websites &amp; Django apps</dd></div>
                     <div><dt>Languages</dt><dd>{{ languages|join:", " }}</dd></div>
-                    <div><dt>Email</dt><dd><a href="mailto:uiux6006@gmail.com">uiux6006@gmail.com</a></dd></div>
+                    <div><dt>Email</dt><dd><a href="mailto:{{ social.email }}">{{ social.email }}</a></dd></div>
                     <div><dt>Freelance</dt><dd class="ab-ok"><span class="sf-dot"></span> Available</dd></div>
                 </dl>
 
@@ -326,18 +326,18 @@ About Me | Rana Umar Developer
                 <h2 class="ab-h2" data-aos="fade-up" data-aos-delay="80">My CV, <span>at a glance</span></h2>
                 <p class="cv-summary" data-aos="fade-up" data-aos-delay="140">{{ cv.summary }}</p>
                 <div class="ab-actions" data-aos="fade-up" data-aos-delay="200">
-                    <a href="{% static cv.path %}" class="hp-btn hp-btn-primary" download>
+                    <a href="{{ site.cv_url }}" class="hp-btn hp-btn-primary" download>
                         <i class="fas fa-download"></i> Download CV
                     </a>
-                    <a href="{% static cv.path %}" class="hp-btn" target="_blank" rel="noopener">
+                    <a href="{{ site.cv_url }}" class="hp-btn" target="_blank" rel="noopener">
                         <i class="fas fa-eye"></i> View CV
                     </a>
                 </div>
                 <ul class="cv-contact" data-aos="fade-up" data-aos-delay="240">
-                    <li><i class="fas fa-envelope"></i> <a href="mailto:uiux6006@gmail.com">uiux6006@gmail.com</a></li>
-                    <li><i class="fab fa-whatsapp"></i> <a href="https://wa.me/923238144826" target="_blank" rel="noopener">WhatsApp</a></li>
-                    <li><i class="fab fa-github"></i> <a href="https://github.com/uiux6006-star" target="_blank" rel="noopener">github.com/uiux6006-star</a></li>
-                    <li><i class="fab fa-linkedin-in"></i> <a href="https://www.linkedin.com/in/rana-umar-476b19409" target="_blank" rel="noopener">LinkedIn</a></li>
+                    <li><i class="fas fa-envelope"></i> <a href="mailto:{{ social.email }}">{{ social.email }}</a></li>
+                    <li><i class="fab fa-whatsapp"></i> <a href="{{ social.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a></li>
+                    <li><i class="fab fa-github"></i> <a href="{{ social.github }}" target="_blank" rel="noopener">github.com/uiux6006-star</a></li>
+                    <li><i class="fab fa-linkedin-in"></i> <a href="{{ social.linkedin }}" target="_blank" rel="noopener">LinkedIn</a></li>
                     {% if social.tiktok %}<li><i class="fab fa-tiktok"></i> <a href="{{ social.tiktok }}" target="_blank" rel="noopener">TikTok</a></li>{% endif %}
                 </ul>
             </div>

@@ -842,6 +842,8 @@ img[src*="icon-no"] {
 .rd-status-new { background: var(--rd-info-bg); color: var(--rd-accent); }
 .rd-status-replied { background: var(--rd-warn-bg); color: var(--rd-warn); }
 .rd-status-won { background: var(--rd-good-bg); color: var(--rd-good); }
+.rd-status-discussion { background: rgb(167 139 250 / .14); color: #b9a4ff; }
+.rd-status-proposal { background: rgb(56 189 248 / .14); color: #7dd3fc; }
 .rd-status-lost { background: rgb(var(--rd-surface-rgb) / 0); color: var(--rd-dim); box-shadow: inset 0 0 0 1px var(--rd-line-strong); }
 
 .rd-client {

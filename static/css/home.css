@@ -947,6 +947,23 @@
     font-weight: 800;
 }
 
+.hp-avatar-img {
+    object-fit: cover;
+}
+
+.hp-review-project {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.hp-review-project i { font-size: 10px; }
+
 .hp-review strong {
     display: block;
     color: var(--text);

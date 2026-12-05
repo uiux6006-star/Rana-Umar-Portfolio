@@ -230,6 +230,26 @@
             {% endif %}
         </article>
 
+        <!-- Actions & conversion -->
+        <article class="rd-card">
+            <header class="rd-card-head">
+                <div>
+                    <h2>Actions &amp; conversion</h2>
+                    <p>Last {{ v.days }} days</p>
+                </div>
+            </header>
+            <ul class="rd-hbars">
+                <li tabindex="0" data-tip="Contact form inquiries divided by visits">
+                    <div class="rd-hbar-top"><span>Inquiries</span><strong>{{ v.inquiries }}{% if v.conversion is not None %} · {{ v.conversion }}%{% endif %}</strong></div>
+                </li>
+                {% for a in v.actions %}
+                <li tabindex="0" data-tip="{{ a.label }}: {{ a.count }}">
+                    <div class="rd-hbar-top"><span>{{ a.label }}</span><strong>{{ a.count }}</strong></div>
+                </li>
+                {% endfor %}
+            </ul>
+        </article>
+
         <!-- Devices -->
         <article class="rd-card">
             <header class="rd-card-head">
@@ -306,7 +326,9 @@
                     <a href="{% url 'admin:base_contactmessage_changelist' %}{{ stage.url_filter }}">
                         <span class="rd-status rd-status-{{ stage.key }}">
                             {% if stage.key == "new" %}<i class="fas fa-circle-dot"></i>
-                            {% elif stage.key == "replied" %}<i class="fas fa-reply"></i>
+                            {% elif stage.key == "replied" %}<i class="fas fa-eye"></i>
+                            {% elif stage.key == "discussion" %}<i class="fas fa-comments"></i>
+                            {% elif stage.key == "proposal" %}<i class="fas fa-file-signature"></i>
                             {% elif stage.key == "won" %}<i class="fas fa-circle-check"></i>
                             {% else %}<i class="fas fa-circle-xmark"></i>{% endif %}
                             {{ stage.label }}

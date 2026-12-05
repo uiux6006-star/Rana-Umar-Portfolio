@@ -7,7 +7,9 @@ from django.utils.http import urlencode
 from django.utils.timesince import timesince
 
 from . import profile, tiktok
-from .models import ContactMessage, Post, Project, ProjectImage, Testimonial, TikTokVideo
+from .models import (
+    ContactMessage, Post, Project, ProjectImage, Service, SiteSettings, Skill, Testimonial, TikTokVideo, TimelineEntry,
+)
 
 
 admin.site.site_header = "RANA UMAR"
@@ -51,12 +53,14 @@ class ContactMessageAdmin(admin.ModelAdmin):
         "status",
         "project_type",
         "budget",
+        "timeline",
         "created_at",
     )
 
     search_fields = (
         "name",
         "email",
+        "company",
         "subject",
         "message",
         "notes",
@@ -69,8 +73,12 @@ class ContactMessageAdmin(admin.ModelAdmin):
     readonly_fields = (
         "name",
         "email",
+        "company",
         "project_type",
         "budget",
+        "timeline",
+        "features",
+        "reference_url",
         "subject",
         "message",
         "created_at",
@@ -79,10 +87,10 @@ class ContactMessageAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Client", {
-            "fields": ("name", "email", "reply_buttons", "created_at"),
+            "fields": ("name", "email", "company", "reply_buttons", "created_at"),
         }),
         ("Project request", {
-            "fields": ("project_type", "budget", "subject", "message"),
+            "fields": ("project_type", "budget", "timeline", "features", "reference_url", "subject", "message"),
         }),
         ("Your follow-up", {
             "fields": ("status", "notes"),
@@ -90,9 +98,11 @@ class ContactMessageAdmin(admin.ModelAdmin):
     )
 
     actions = [
-        _set_status(ContactMessage.STATUS_REPLIED, "Replied"),
-        _set_status(ContactMessage.STATUS_WON, "Won"),
-        _set_status(ContactMessage.STATUS_LOST, "Lost"),
+        _set_status(ContactMessage.STATUS_REPLIED, "Reviewed"),
+        _set_status(ContactMessage.STATUS_DISCUSSION, "In discussion"),
+        _set_status(ContactMessage.STATUS_PROPOSAL, "Proposal sent"),
+        _set_status(ContactMessage.STATUS_WON, "Completed (won)"),
+        _set_status(ContactMessage.STATUS_LOST, "Rejected"),
     ]
 
     def has_add_permission(self, request):
@@ -158,6 +168,7 @@ class ProjectAdmin(admin.ModelAdmin):
         "category",
         "case_study",
         "featured",
+        "is_published",
         "created_at",
     )
 
@@ -165,9 +176,11 @@ class ProjectAdmin(admin.ModelAdmin):
 
     list_editable = (
         "featured",
+        "is_published",
     )
 
     list_filter = (
+        "is_published",
         "category",
         "kind",
         "featured",
@@ -198,12 +211,12 @@ class ProjectAdmin(admin.ModelAdmin):
             "fields": (
                 "title", "slug", "category", "kind", "description",
                 "cover_preview", "image",
-                "technologies", "github_link", "live_demo", "featured",
+                "technologies", "github_link", "live_demo", "featured", "is_published",
             ),
         }),
         ("Case study", {
             "description": "Optional. Each part only shows on the project page when it's filled in.",
-            "fields": ("client", "duration", "problem", "solution", "features", "challenges", "result"),
+            "fields": ("client", "duration", "problem", "solution", "contribution", "features", "challenges", "result"),
         }),
         ("Info", {
             "fields": ("view_on_site_link", "created_at"),
@@ -243,16 +256,16 @@ class ProjectAdmin(admin.ModelAdmin):
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
 
-    list_display = ("title", "state", "is_published", "reading", "published_at")
-    list_editable = ("is_published",)
-    list_filter = ("is_published", "published_at")
+    list_display = ("title", "state", "is_published", "is_featured", "reading", "published_at")
+    list_editable = ("is_published", "is_featured")
+    list_filter = ("is_published", "is_featured", "published_at")
     search_fields = ("title", "excerpt", "body", "tags")
     prepopulated_fields = {"slug": ("title",)}
     date_hierarchy = "published_at"
 
     fieldsets = (
         (None, {"fields": ("title", "slug", "excerpt", "body")}),
-        ("Publishing", {"fields": ("cover_image", "tags", "is_published", "published_at")}),
+        ("Publishing", {"fields": ("cover_image", "tags", "is_published", "is_featured", "published_at")}),
     )
 
     @admin.display(description="State", ordering="is_published")
@@ -284,22 +297,30 @@ class TestimonialAdmin(admin.ModelAdmin):
     list_display = (
         "name",
         "role",
+        "company",
         "stars",
         "short_message",
         "is_published",
+        "is_featured",
         "created_at",
     )
 
     list_editable = (
         "is_published",
+        "is_featured",
     )
 
     list_filter = (
         "is_published",
+        "is_featured",
         "rating",
     )
 
-    search_fields = ("name", "role", "message")
+    search_fields = ("name", "role", "company", "message")
+
+    fields = ("name", "role", "company", "project", "photo", "rating", "message", "is_published", "is_featured")
+
+    autocomplete_fields = ("project",)
 
     actions = [publish_reviews, hide_reviews]
 
@@ -434,3 +455,55 @@ class TikTokVideoAdmin(admin.ModelAdmin):
                         self.message_user(request, "Saved, but the thumbnail couldn't be downloaded. You can upload one yourself.", messages.WARNING)
 
         super().save_model(request, obj, form, change)
+
+
+
+# ================= WEBSITE SETTINGS, SKILLS, SERVICES, TIMELINE =================
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    """One settings page: the list view opens the form straight away."""
+
+    fieldsets = (
+        ("Availability & home page", {"fields": ("available_for_work", "availability_text", "hero_headline")}),
+        ("CV", {"fields": ("cv_file",)}),
+        ("Contact & social links", {"fields": ("email", "whatsapp_number", "github_url", "linkedin_url", "tiktok_url")}),
+    )
+
+    def has_add_permission(self, request):
+        return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        from django.shortcuts import redirect
+        obj, _ = SiteSettings.objects.get_or_create(pk=1)
+        return redirect(reverse("admin:base_sitesettings_change", args=[obj.pk]))
+
+
+@admin.register(Skill)
+class SkillAdmin(admin.ModelAdmin):
+    list_display = ("name", "group", "level", "order", "is_published")
+    list_editable = ("order", "is_published")
+    list_filter = ("group", "level", "is_published")
+    search_fields = ("name", "key", "about")
+    prepopulated_fields = {"key": ("name",)}
+    filter_horizontal = ("related",)
+    fields = ("name", "key", "group", "level", "icon", "about", "builds", "related", "match", "order", "is_published")
+
+
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ("name", "order", "is_published")
+    list_editable = ("order", "is_published")
+    list_filter = ("is_published",)
+    search_fields = ("name", "description")
+
+
+@admin.register(TimelineEntry)
+class TimelineEntryAdmin(admin.ModelAdmin):
+    list_display = ("title", "kind", "place", "period", "order", "is_published")
+    list_editable = ("order", "is_published")
+    list_filter = ("kind", "is_published")
+    search_fields = ("title", "place", "points")

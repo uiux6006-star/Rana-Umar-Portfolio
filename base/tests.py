@@ -262,7 +262,7 @@ class BlogTests(TestCase):
         html = article("Intro <script>alert(1)</script>\n\n## Prices\n- **Rs 15,000** start\n- Two\n\nEnd")
         self.assertNotIn("<script>", html)
         self.assertIn("&lt;script&gt;", html)
-        self.assertIn("<h2>Prices</h2>", html)
+        self.assertIn('<h2 id="prices">Prices</h2>', html)
         self.assertIn("<ul><li><strong>Rs 15,000</strong> start</li><li>Two</li></ul>", html)
         self.assertIn("<p>End</p>", html)
 
@@ -278,7 +278,9 @@ class BlogTests(TestCase):
         post.is_published = True
         post.save()
         response = self.client.get(post.get_absolute_url())
-        self.assertContains(response, "<h2>Quick answer: starting prices</h2>", html=False)
+        self.assertContains(response, '<h2 id="quick-answer-starting-prices">Quick answer: starting prices</h2>', html=False)
+        self.assertContains(response, 'href="#quick-answer-starting-prices"')  # table of contents
+        self.assertContains(response, "linkedin.com/sharing/share-offsite")  # share buttons
 
     def test_duplicate_titles_get_unique_slugs(self):
         a = Post.objects.create(title="Same", excerpt="e", body="b")
@@ -636,7 +638,8 @@ class DeveloperHubTests(TestCase):
         from . import profile
         response = self.client.get(reverse("about"))
         self.assertContains(response, 'id="suData"')
-        self.assertEqual(len(response.context["universe"]), len(profile.SKILLS))
+        from .models import Skill
+        self.assertEqual(len(response.context["universe"]), Skill.objects.filter(is_published=True).count())
         self.assertEqual(len(response.context["journey"]), len(profile.JOURNEY))
         self.assertContains(response, "Govt. Crescent College, Faisalabad")
         self.assertContains(response, "View CV")
@@ -681,20 +684,20 @@ class DeveloperHubTests(TestCase):
     # ---------- Services ----------
 
     def test_tiktok_link_shows_everywhere_only_when_set(self):
-        from unittest import mock
-        from .models import TikTokVideo
+        from .models import SiteSettings, TikTokVideo
         TikTokVideo.objects.all().delete()  # the TikTok section has its own icons
-        with mock.patch("base.profile.TIKTOK_URL", ""):
-            for name in ["home", "about"]:
-                self.assertNotContains(self.client.get(reverse(name)), "fa-tiktok")
+        SiteSettings.objects.filter(pk=1).update(tiktok_url="")
+        for name in ["home", "about", "contact"]:
+            self.assertNotContains(self.client.get(reverse(name)), "fa-tiktok")
 
         url = "https://www.tiktok.com/@example"
-        with mock.patch("base.profile.TIKTOK_URL", url):
-            home = self.client.get(reverse("home")).content.decode()
-            self.assertEqual(home.count('aria-label="TikTok"'), 3)  # mobile menu, footer, hero
-            self.assertIn(f'"{url}"', home)                          # Google structured data (sameAs)
-            self.assertContains(self.client.get(reverse("about")), f'href="{url}"')
-            self.assertEqual(self.client.get(reverse("terminal_data")).json()["contact"]["tiktok"], url)
+        SiteSettings.objects.filter(pk=1).update(tiktok_url=url)
+        home = self.client.get(reverse("home")).content.decode()
+        self.assertEqual(home.count('aria-label="TikTok"'), 3)  # mobile menu, footer, hero
+        self.assertIn(f'"{url}"', home)                          # Google structured data (sameAs)
+        self.assertContains(self.client.get(reverse("about")), f'href="{url}"')
+        self.assertContains(self.client.get(reverse("contact")), f'href="{url}"')
+        self.assertEqual(self.client.get(reverse("terminal_data")).json()["contact"]["tiktok"], url)
 
     def test_css_and_js_links_are_versioned_for_cache_busting(self):
         import re
@@ -703,9 +706,13 @@ class DeveloperHubTests(TestCase):
         self.assertRegex(html, r'/static/js/about\.js\?v=\d+')
         self.assertFalse(re.search(r'/static/(css|js)/[\w.-]+\.(css|js)"', html), "an unversioned CSS/JS link is left")
 
-    def test_services_lists_six_services_with_working_links(self):
-        from . import profile
+    def test_services_come_from_the_admin(self):
+        from .models import Service
         response = self.client.get(reverse("services"))
-        for s in profile.SERVICES:
-            self.assertContains(response, s["name"])
+        from django.utils.html import escape
+        for name in Service.objects.filter(is_published=True).values_list("name", flat=True):
+            self.assertContains(response, escape(name))
+        self.assertContains(response, "Website Optimization")
+        Service.objects.filter(name="Website Optimization").update(is_published=False)
+        self.assertNotContains(self.client.get(reverse("services")), "Website Optimization")
         self.assertContains(response, "/projects/?kind=business")

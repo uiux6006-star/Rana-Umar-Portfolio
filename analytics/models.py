@@ -32,3 +32,27 @@ class PageView(models.Model):
 
     def __str__(self):
         return f"{self.path} · {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class Event(models.Model):
+    """A useful action on the site (CV download, WhatsApp click...). Same privacy rules as PageView."""
+
+    NAME_CHOICES = [
+        ("cv_download", "CV downloads"),
+        ("whatsapp_click", "WhatsApp clicks"),
+        ("live_demo_click", "Live demo clicks"),
+        ("hire_click", "Hire / contact clicks"),
+        ("inquiry_sent", "Inquiries sent"),
+    ]
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    day = models.DateField(db_index=True)
+    name = models.CharField(max_length=30, choices=NAME_CHOICES, db_index=True)
+    path = models.CharField(max_length=255, blank=True)
+    visitor = models.CharField(max_length=16)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_name_display()} · {self.created_at:%Y-%m-%d %H:%M}"

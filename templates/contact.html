@@ -45,7 +45,7 @@ Contact | Rana Umar Developer
                     <a href="#contact-form" class="ct-btn ct-btn-primary">
                         Send a message <i class="fas fa-arrow-down" aria-hidden="true"></i>
                     </a>
-                    <a href="https://wa.me/923238144826?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
+                    <a href="{{ social.whatsapp }}?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
                        target="_blank" rel="noopener" class="ct-btn ct-btn-wa">
                         <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
                     </a>
@@ -108,7 +108,7 @@ Contact | Rana Umar Developer
         <div class="ct-channel-grid">
 
             <a class="ct-channel ct-spot" data-aos="fade-up"
-               href="https://wa.me/923238144826?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
+               href="{{ social.whatsapp }}?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
                target="_blank" rel="noopener">
                 <span class="ct-channel-icon ct-wa"><i class="fab fa-whatsapp" aria-hidden="true"></i></span>
                 <span class="ct-channel-label">WhatsApp</span>
@@ -119,8 +119,8 @@ Contact | Rana Umar Developer
             <div class="ct-channel ct-spot" data-aos="fade-up" data-aos-delay="80">
                 <span class="ct-channel-icon"><i class="fas fa-envelope" aria-hidden="true"></i></span>
                 <span class="ct-channel-label">Email</span>
-                <a href="mailto:uiux6006@gmail.com" class="ct-channel-value">uiux6006@gmail.com</a>
-                <button type="button" class="ct-copy" data-copy="uiux6006@gmail.com" aria-label="Copy email address">
+                <a href="mailto:{{ social.email }}" class="ct-channel-value">{{ social.email }}</a>
+                <button type="button" class="ct-copy" data-copy="{{ social.email }}" aria-label="Copy email address">
                     <i class="far fa-copy" aria-hidden="true"></i> <span>Copy</span>
                 </button>
             </div>
@@ -142,6 +142,13 @@ Contact | Rana Umar Developer
             </div>
 
         </div>
+
+        <nav class="ct-socials" aria-label="Find me online">
+            <span>Find me online</span>
+            <a href="{{ social.github }}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+            {% if social.linkedin %}<a href="{{ social.linkedin }}" target="_blank" rel="noopener"><i class="fab fa-linkedin-in" aria-hidden="true"></i> LinkedIn</a>{% endif %}
+            {% if social.tiktok %}<a href="{{ social.tiktok }}" target="_blank" rel="noopener"><i class="fab fa-tiktok" aria-hidden="true"></i> TikTok</a>{% endif %}
+        </nav>
     </div>
 </section>
 
@@ -199,7 +206,7 @@ Contact | Rana Umar Developer
                         {% for message in messages %}<p>{{ message }}</p>{% endfor %}
                         <p class="ct-success-note">I usually reply within 24 hours. Need it faster?</p>
                         <div class="ct-success-actions">
-                            <a href="https://wa.me/923238144826?text=Hi%20Rana%2C%20I%20just%20sent%20you%20a%20message%20from%20your%20website."
+                            <a href="{{ social.whatsapp }}?text=Hi%20Rana%2C%20I%20just%20sent%20you%20a%20message%20from%20your%20website."
                                target="_blank" rel="noopener" class="ct-btn ct-btn-wa">
                                 <i class="fab fa-whatsapp" aria-hidden="true"></i> Message on WhatsApp
                             </a>
@@ -231,6 +238,13 @@ Contact | Rana Umar Developer
                         <input type="text" name="website" id="id_website" tabindex="-1" autocomplete="off">
                     </div>
 
+                    <ol class="ct-progress" aria-hidden="true">
+                        <li class="is-on"><span>1</span> You</li>
+                        <li><span>2</span> Project</li>
+                        <li><span>3</span> Details</li>
+                    </ol>
+
+                    <div class="ct-stage" data-stage="1">
                     <div class="ct-row">
                         <div class="ct-field{% if form.name.errors %} has-error{% endif %}">
                             <input type="text" name="name" id="id_name" maxlength="100" required
@@ -249,6 +263,21 @@ Contact | Rana Umar Developer
                         </div>
                     </div>
 
+
+                        <div class="ct-field{% if form.company.errors %} has-error{% endif %}">
+                            <input type="text" name="company" id="id_company" maxlength="150"
+                                   placeholder=" " autocomplete="organization"
+                                   value="{{ form.company.value|default_if_none:'' }}">
+                            <label for="id_company">Company or business (optional)</label>
+                            {% for error in form.company.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                        </div>
+
+                        <div class="ct-stage-nav">
+                            <button type="button" class="ct-btn ct-btn-next" data-step="next">Next: your project <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="ct-stage" data-stage="2">
                     <fieldset class="ct-choice">
                         <legend>What do you need?</legend>
                         <div class="ct-chips">
@@ -277,6 +306,42 @@ Contact | Rana Umar Developer
                         </div>
                     </fieldset>
 
+
+                    <fieldset class="ct-choice">
+                        <legend>Timeline</legend>
+                        <div class="ct-chips">
+                            {% with current=form.timeline.value %}
+                            {% for value, label in form.fields.timeline.choices %}{% if value %}
+                            <label class="ct-chip">
+                                <input type="radio" name="timeline" value="{{ value }}"{% if current == value %} checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
+                            {% endif %}{% endfor %}
+                            {% endwith %}
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="ct-choice">
+                        <legend>Features you need <small>(pick any)</small></legend>
+                        <div class="ct-chips">
+                            {% with picked=form.feature_choices.value %}
+                            {% for value, label in form.fields.feature_choices.choices %}
+                            <label class="ct-chip">
+                                <input type="checkbox" name="feature_choices" value="{{ value }}"{% if value in picked %} checked{% endif %}>
+                                <span>{{ label }}</span>
+                            </label>
+                            {% endfor %}
+                            {% endwith %}
+                        </div>
+                    </fieldset>
+
+                        <div class="ct-stage-nav">
+                            <button type="button" class="ct-btn ct-btn-back" data-step="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</button>
+                            <button type="button" class="ct-btn ct-btn-next" data-step="next">Next: details <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="ct-stage" data-stage="3">
                     <div class="ct-field{% if form.subject.errors %} has-error{% endif %}">
                         <input type="text" name="subject" id="id_subject" maxlength="200" required
                                placeholder=" " value="{{ form.subject.value|default_if_none:'' }}">
@@ -292,6 +357,17 @@ Contact | Rana Umar Developer
                         {% for error in form.message.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
                     </div>
 
+
+                    <div class="ct-field{% if form.reference_url.errors %} has-error{% endif %}">
+                        <input type="url" name="reference_url" id="id_reference_url" maxlength="200"
+                               placeholder=" " value="{{ form.reference_url.value|default_if_none:'' }}">
+                        <label for="id_reference_url">A website you like (optional)</label>
+                        {% for error in form.reference_url.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+
+                        <div class="ct-stage-nav">
+                            <button type="button" class="ct-btn ct-btn-back" data-step="back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</button>
+                        </div>
                     <div class="ct-submit-row">
                         <button type="submit" class="ct-submit" id="ctSubmit">
                             <span class="ct-submit-text">Send message</span>
@@ -299,6 +375,7 @@ Contact | Rana Umar Developer
                             <span class="ct-spinner" aria-hidden="true"></span>
                         </button>
                         <p class="ct-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your details are only used to reply to you.</p>
+                    </div>
                     </div>
 
                 </form>

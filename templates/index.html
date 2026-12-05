@@ -42,10 +42,12 @@ Home | Rana Umar Developer
 
 <div class="col-lg-7">
 
+{% if site.available %}
 <span class="hero-badge" data-aos="fade-up">
     <span class="status-dot"></span>
-    AVAILABLE FOR FREELANCE WORK
+    {{ site.availability_text|upper }}
 </span>
+{% endif %}
 
 <h5 class="hero-subtitle" data-aos="fade-up" data-aos-delay="100">
     HELLO, I'M · <span class="hero-brand">RANA UMAR DEVELOPER</span>
@@ -65,10 +67,11 @@ Home | Rana Umar Developer
     <span class="is-next">FUTURE PYTHON DEVELOPER</span>
 </p>
 
-<p class="hero-text" data-aos="fade-up" data-aos-delay="250">
-    I design and build <strong>fast, modern websites that turn visitors into customers</strong>,
-    from business sites to custom web apps with Python &amp; Django,
-    for clients in Pakistan and abroad.
+<p class="hero-headline" data-aos="fade-up" data-aos-delay="240">{{ site.hero_headline }}</p>
+
+<p class="hero-text" data-aos="fade-up" data-aos-delay="260">
+    I design and build fast, modern frontends and <strong>Django-powered websites and web apps</strong>,
+    from business sites to custom systems, for clients in Pakistan and abroad.
 </p>
 
 <div class="hero-buttons" data-aos="fade-up" data-aos-delay="300">
@@ -86,8 +89,8 @@ Home | Rana Umar Developer
 </div>
 
 <div class="hero-links" data-aos="fade-up" data-aos-delay="330">
-    <a href="{% static 'cv/Rana_Umar_CV.pdf' %}" download><i class="fas fa-download" aria-hidden="true"></i> Download CV</a>
-    <a href="https://github.com/uiux6006-star" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
+    <a href="{{ site.cv_url }}" download><i class="fas fa-download" aria-hidden="true"></i> Download CV</a>
+    <a href="{{ social.github }}" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
     <button type="button" data-open-terminal><span aria-hidden="true">&gt;_</span> Open terminal</button>
 </div>
 
@@ -112,11 +115,11 @@ Home | Rana Umar Developer
 
 <div class="hero-social" data-aos="fade-up" data-aos-delay="400">
 
-    <a href="https://github.com/uiux6006-star" target="_blank" rel="noopener" aria-label="GitHub">
+    <a href="{{ social.github }}" target="_blank" rel="noopener" aria-label="GitHub">
         <i class="fab fa-github"></i>
     </a>
 
-    <a href="https://www.linkedin.com/in/rana-umar-476b19409" target="_blank" rel="noopener" aria-label="LinkedIn">
+    <a href="{{ social.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn">
         <i class="fab fa-linkedin-in"></i>
     </a>
 
@@ -126,11 +129,11 @@ Home | Rana Umar Developer
     </a>
     {% endif %}
 
-    <a href="https://wa.me/923238144826" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <a href="{{ social.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp">
         <i class="fab fa-whatsapp"></i>
     </a>
 
-    <a href="mailto:uiux6006@gmail.com" aria-label="Email">
+    <a href="mailto:{{ social.email }}" aria-label="Email">
         <i class="fas fa-envelope"></i>
     </a>
 
@@ -151,9 +154,17 @@ Home | Rana Umar Developer
 
     <div class="robot-label"><span class="label-line"></span> DIGITAL CREATOR</div>
 
+    <!-- The robot greets visitors (robot-talk.js). Sound plays only after a click: browsers block it before. -->
+    <div class="robot-speech" id="robotSpeech" data-projects="{{ project_count }}" hidden>
+        <p class="robot-speech-text" aria-live="polite"></p>
+        <button type="button" class="robot-voice" id="robotVoice" aria-label="Hear the robot speak" title="Hear the robot">
+            <i class="fas fa-volume-high" aria-hidden="true"></i>
+        </button>
+    </div>
+
     <!-- Built with HTML/CSS only, so it always shows (no 3D library needed). -->
     <div class="robot-figure" id="robotFigure" role="button" tabindex="0"
-         aria-label="Robot mascot. Press to make it spin." title="Click me!">
+         aria-label="Robot mascot. Press to hear a welcome message." title="Click me, I can talk!">
         <div class="robot-aura"></div>
         <div class="robot-shadow"></div>
 
@@ -443,7 +454,7 @@ Home | Rana Umar Developer
                 <div class="gh-langbar" aria-hidden="true"></div>
                 <ul></ul>
             </div>
-            <a href="https://github.com/uiux6006-star" class="hp-btn hp-btn-primary" target="_blank" rel="noopener">
+            <a href="{{ social.github }}" class="hp-btn hp-btn-primary" target="_blank" rel="noopener">
                 <i class="fab fa-github" aria-hidden="true"></i> Follow on GitHub
             </a>
         </aside>
@@ -479,7 +490,7 @@ Home | Rana Umar Developer
                     <h3>GitHub is taking a break</h3>
                     <p>Live repository data couldn't be loaded right now. You can still browse everything on my profile.</p>
                 </div>
-                <a href="https://github.com/uiux6006-star" class="hp-btn" target="_blank" rel="noopener">Open GitHub <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                <a href="{{ social.github }}" class="hp-btn" target="_blank" rel="noopener">Open GitHub <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
             </div>
 
         </div>
@@ -655,10 +666,7 @@ Home | Rana Umar Developer
                     {% for i in "12345" %}<i class="fa{% if forloop.counter <= testimonial.rating %}s{% else %}r{% endif %} fa-star" aria-hidden="true"></i>{% endfor %}
                 </div>
                 <blockquote>{{ testimonial.message }}</blockquote>
-                <figcaption>
-                    <span class="hp-avatar">{{ testimonial.name|first|upper }}</span>
-                    <span><strong>{{ testimonial.name }}</strong>{% if testimonial.role %}<small>{{ testimonial.role }}</small>{% endif %}</span>
-                </figcaption>
+                {% include "partials/review_caption.html" %}
             </figure>
             {% endfor %}
             {% if testimonials|length > 2 %}
@@ -669,10 +677,7 @@ Home | Rana Umar Developer
                     {% for i in "12345" %}<i class="fa{% if forloop.counter <= testimonial.rating %}s{% else %}r{% endif %} fa-star"></i>{% endfor %}
                 </div>
                 <blockquote>{{ testimonial.message }}</blockquote>
-                <figcaption>
-                    <span class="hp-avatar">{{ testimonial.name|first|upper }}</span>
-                    <span><strong>{{ testimonial.name }}</strong>{% if testimonial.role %}<small>{{ testimonial.role }}</small>{% endif %}</span>
-                </figcaption>
+                {% include "partials/review_caption.html" with hidden=True %}
             </figure>
             {% endfor %}
             {% endif %}
@@ -765,5 +770,6 @@ Home | Rana Umar Developer
 <script src="{% vstatic 'js/home.js' %}" defer></script>
 <script src="{% vstatic 'js/github.js' %}" defer></script>
 <script src="{% vstatic 'js/tiktok.js' %}" defer></script>
+<script src="{% vstatic 'js/robot-talk.js' %}" defer></script>
 
 {% endblock %}

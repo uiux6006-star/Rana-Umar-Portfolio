@@ -1,0 +1,12 @@
+<figcaption>
+    {% if testimonial.photo %}
+    <img class="hp-avatar hp-avatar-img" src="{{ testimonial.photo.url }}" alt="" loading="lazy" width="44" height="44">
+    {% else %}
+    <span class="hp-avatar">{{ testimonial.name|first|upper }}</span>
+    {% endif %}
+    <span>
+        <strong>{{ testimonial.name }}</strong>
+        {% if testimonial.role or testimonial.company %}<small>{{ testimonial.role }}{% if testimonial.role and testimonial.company %}, {% endif %}{{ testimonial.company }}</small>{% endif %}
+        {% if testimonial.project and testimonial.project.is_published %}<a class="hp-review-project" href="{{ testimonial.project.get_absolute_url }}"{% if hidden %} tabindex="-1"{% endif %}>{{ testimonial.project.title }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+    </span>
+</figcaption>

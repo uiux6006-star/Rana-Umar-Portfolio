@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from . import profile
+from . import content, profile
 from .emails import notify_new_contact, notify_new_review
 from .forms import ContactForm, TestimonialForm
 from .models import ContactMessage, Post, Project, Testimonial, TikTokVideo
@@ -16,15 +17,15 @@ from .models import ContactMessage, Post, Project, Testimonial, TikTokVideo
 
 def home(request):
 
-    featured_projects = Project.objects.filter(
+    featured_projects = Project.public.filter(
         featured=True
     ).order_by("-created_at")[:3]
 
 
     context = {
         "featured_projects": featured_projects,
-        "project_count": Project.objects.count(),
-        "testimonials": Testimonial.objects.filter(is_published=True)[:6],
+        "project_count": Project.public.count(),
+        "testimonials": Testimonial.objects.filter(is_published=True).select_related("project")[:6],
         "latest_posts": Post.objects.filter(is_published=True)[:3],
         "tiktok_videos": TikTokVideo.objects.filter(is_published=True).exclude(video_id="")[:4],
         # "from Rs ..." on the service cards, kept in sync with the estimator
@@ -44,54 +45,58 @@ def home(request):
 
 def about(request):
 
-    projects = list(Project.objects.order_by("-created_at"))
-    skills = profile.skill_by_id()
+    projects = list(Project.public.order_by("-created_at"))
+    skills = content.skills()
+    by_id = {sk["id"]: sk for sk in skills}
 
     def mini(p):
         return {"title": p.title, "url": p.get_absolute_url()}
 
-    # Skills Universe: every skill with its real projects and connections
+    # Skills Universe: every published skill with its real projects and connections
     universe = [
         {
-            **{k: s[k] for k in ("id", "name", "group", "icon", "level", "about", "builds", "related")},
-            "projects": [mini(p) for p in profile.projects_for_skill(s, projects)[:4]],
+            **{k: sk[k] for k in ("id", "name", "group", "icon", "level", "about", "builds", "related")},
+            "projects": [mini(p) for p in content.projects_for_skill(sk, projects)[:4]],
         }
-        for s in profile.SKILLS
+        for sk in skills
     ]
 
     journey = []
     for step in profile.JOURNEY:
+        step_skills = [by_id[sid] for sid in step["skills"] if sid in by_id]
         linked = []
-        for sid in step["skills"]:
-            for p in profile.projects_for_skill(skills[sid], projects):
+        for sk in step_skills:
+            for p in content.projects_for_skill(sk, projects):
                 if p not in linked:
                     linked.append(p)
         journey.append({
             **step,
-            "skill_names": [skills[s]["name"] for s in step["skills"]],
+            "skill_names": [sk["name"] for sk in step_skills],
             "projects": linked[:3],
         })
+
+    groups = [g for g in content.skill_groups() if any(sk["group"] == g["id"] for sk in skills)]
+    tl = content.timeline()
 
     return render(
         request,
         "about.html",
         {
             "project_count": len(projects),
-            "skill_groups": profile.SKILL_GROUPS,
+            "skill_groups": groups,
             "skill_levels": profile.LEVELS,
             "universe": universe,
             "journey": journey,
             "cv": {
                 "summary": profile.SUMMARY,
-                "experience": profile.EXPERIENCE,
-                "education": profile.EDUCATION,
-                "courses": profile.COURSES,
+                "experience": tl["experience"],
+                "education": tl["education"],
+                "courses": tl["courses"],
                 "languages": profile.LANGUAGES,
                 "skills": [
-                    {"label": g["label"], "items": [s["name"] for s in profile.SKILLS if s["group"] == g["id"]]}
-                    for g in profile.SKILL_GROUPS
+                    {"label": g["label"], "items": [sk["name"] for sk in skills if sk["group"] == g["id"]]}
+                    for g in groups
                 ],
-                "path": profile.CV_PATH,
             },
             "languages": profile.LANGUAGES,
         }
@@ -103,7 +108,7 @@ def about(request):
 
 def projects(request):
 
-    projects = list(Project.objects.all().order_by("-created_at"))
+    projects = list(Project.public.order_by("-created_at"))
 
     # Filter tabs with a live count, only for categories that have projects
     categories = [
@@ -141,20 +146,25 @@ def projects(request):
 
 def project_detail(request, slug):
 
+    # Staff can preview a hidden project; visitors only see published ones.
+    source = Project.objects if request.user.is_staff else Project.public
     project = get_object_or_404(
-        Project.objects.prefetch_related("gallery"),
+        source.prefetch_related("gallery", "testimonials"),
         slug=slug
     )
 
-
-    related_projects = Project.objects.filter(
-        category=project.category
-    ).exclude(
-        id=project.id
-    )[:3]
+    # Related: same type first, then same category
+    related_projects = list(
+        Project.public.filter(kind=project.kind).exclude(id=project.id).order_by("-created_at")[:3]
+    ) if project.kind else []
+    if len(related_projects) < 3:
+        more = Project.public.filter(category=project.category).exclude(id=project.id).exclude(
+            id__in=[p.id for p in related_projects]
+        ).order_by("-created_at")[: 3 - len(related_projects)]
+        related_projects += list(more)
 
     # Previous / next in the same order as the Projects page
-    ordered = list(Project.objects.order_by("-created_at").only("id", "title", "slug", "image"))
+    ordered = list(Project.public.order_by("-created_at").only("id", "title", "slug", "image"))
     index = next((i for i, p in enumerate(ordered) if p.id == project.id), 0)
     prev_project = ordered[index - 1] if index > 0 else None
     next_project = ordered[index + 1] if index + 1 < len(ordered) else None
@@ -166,6 +176,7 @@ def project_detail(request, slug):
         {
             "project": project,
             "related_projects": related_projects,
+            "project_testimonials": [t for t in project.testimonials.all() if t.is_published],
             "prev_project": prev_project,
             "next_project": next_project,
             "stack": split_stack(project.tech_list),
@@ -251,7 +262,7 @@ def services(request):
         {
             "packages": packages,
             "addons": addons,
-            "service_list": profile.SERVICES,
+            "service_list": content.services(),
             "hero_package": next((p for p in packages if p.get("popular")), packages[0]),
         }
     )
@@ -274,6 +285,11 @@ def contact(request):
         if not form.is_spam():
             message = form.save()
             notify_new_contact(message)
+            try:
+                from analytics.views import record
+                record(request, "inquiry_sent", request.path)
+            except Exception:  # counting must never break the form
+                pass
 
         messages.success(
             request,
@@ -412,11 +428,20 @@ def blog(request):
     if tag:
         posts = posts.filter(tags__icontains=tag)
 
+    query = request.GET.get("q", "").strip()[:80]
+    if query:
+        posts = posts.filter(
+            Q(title__icontains=query) | Q(excerpt__icontains=query) | Q(body__icontains=query) | Q(tags__icontains=query)
+        )
+
+    # A post marked "featured" goes first, then the newest
+    posts = posts.order_by("-is_featured", "-published_at")
+
     page = Paginator(posts, 9).get_page(request.GET.get("page"))
 
-    # The newest post gets the big card on the first, unfiltered page
+    # Big card on the first page when not filtering
     items = list(page.object_list)
-    featured = items[0] if page.number == 1 and not tag and items else None
+    featured = items[0] if page.number == 1 and not tag and not query and items else None
     rest = items[1:] if featured else items
 
     return render(
@@ -425,6 +450,7 @@ def blog(request):
         {
             "page": page,
             "tag": tag,
+            "query": query,
             "featured": featured,
             "posts": rest,
             "all_tags": [{"name": name, "count": n} for name, n in all_tags],
@@ -437,7 +463,11 @@ def post_detail(request, slug):
 
     post = get_object_or_404(Post, slug=slug, is_published=True)
 
-    more_posts = Post.objects.filter(is_published=True).exclude(pk=post.pk)[:3]
+    # Related: posts sharing a tag first, then the newest
+    others = list(Post.objects.filter(is_published=True).exclude(pk=post.pk)[:30])
+    tags = {t.lower() for t in post.tag_list}
+    others.sort(key=lambda p: -len(tags & {t.lower() for t in p.tag_list}))
+    more_posts = others[:3]
 
     return render(
         request,

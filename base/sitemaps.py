@@ -22,7 +22,7 @@ class ProjectSitemap(Sitemap):
     priority = 0.7
 
     def items(self):
-        return Project.objects.exclude(slug__isnull=True).exclude(slug="").order_by("-created_at")
+        return Project.public.exclude(slug__isnull=True).exclude(slug="").order_by("-created_at")
 
     def lastmod(self, obj):
         return obj.created_at

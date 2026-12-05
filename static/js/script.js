@@ -272,9 +272,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const words = [
         "Web Developer",
-        "Website Designer",
+        "Python Developer",
         "Django Developer",
-        "Future Python Developer"
+        "Problem Solver"
     ];
 
     let wordIndex = 0;

@@ -1279,3 +1279,123 @@ a.ct-channel:hover {
         stroke-dashoffset: 0;
     }
 }
+
+
+
+/* =====================================================
+        THREE-STEP INQUIRY (contact.js adds .is-stepped)
+===================================================== */
+
+.ct-progress {
+    display: none;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+}
+
+.ct-form.is-stepped .ct-progress { display: flex; }
+
+.ct-progress li {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.ct-progress li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+    transition: background-color .35s;
+}
+
+.ct-progress li span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    transition: background-color .35s, color .35s, border-color .35s;
+}
+
+.ct-progress li.is-on { color: var(--text); }
+.ct-progress li.is-on::after { background: var(--gradient-primary); }
+.ct-progress li.is-on span {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.ct-stage[hidden] { display: none !important; }
+
+.ct-form.is-stepped .ct-stage:not([hidden]) { animation: ctStage .35s ease; }
+
+@keyframes ctStage {
+    from { opacity: 0; transform: translateX(10px); }
+}
+
+.ct-stage-nav {
+    display: none;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 6px 0 18px;
+}
+
+.ct-form.is-stepped .ct-stage-nav { display: flex; }
+
+.ct-stage-nav .ct-btn { cursor: pointer; }
+.ct-btn-next { margin-left: auto; border-color: var(--accent); color: var(--accent); }
+.ct-choice legend small { color: var(--text-dim); font-weight: 500; }
+
+@media (max-width: 575px) {
+    .ct-progress li { font-size: 12px; }
+    .ct-stage-nav .ct-btn { flex: 1; padding: 0 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ct-form.is-stepped .ct-stage:not([hidden]) { animation: none; }
+}
+
+/* Social links under the contact channels */
+.ct-socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 14px;
+    margin-top: 22px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+}
+
+.ct-socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(var(--surface-rgb) / .6);
+    color: var(--text-soft);
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .25s, border-color .25s;
+}
+
+.ct-socials a:hover,
+.ct-socials a:focus-visible { color: var(--accent); border-color: var(--accent); }

@@ -7969,3 +7969,92 @@ section {
         border-bottom: 3px solid rgb(var(--glow-rgb));
     }
 }
+
+
+
+/* =====================================================
+        BLOG ARTICLE: table of contents + share
+===================================================== */
+
+.post-layout { max-width: 760px; margin: 0 auto; }
+.post-layout.has-toc {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 760px);
+    gap: 48px;
+    max-width: 1030px;
+}
+
+.post-layout .post-body { max-width: none; }
+.post-body h2, .post-body h3 { scroll-margin-top: 110px; }
+
+.post-toc {
+    position: sticky;
+    top: 110px;
+    align-self: start;
+    padding: 18px 18px 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgb(var(--surface-rgb) / .7);
+}
+
+.post-toc p {
+    margin: 0 0 10px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.post-toc ol { margin: 0; padding: 0; list-style: none; }
+.post-toc li { margin: 0 0 8px; }
+.post-toc li.lvl3 { padding-left: 12px; }
+
+.post-toc a {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.post-toc a:hover, .post-toc a:focus-visible { color: var(--accent); }
+
+.post-share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 34px 0;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.post-share span { margin-right: 6px; color: var(--text-muted); font-weight: 700; font-size: 14px; }
+
+.post-share a, .post-share button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-soft);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .25s, border-color .25s;
+}
+
+.post-share button span { margin: 0; color: inherit; font-size: 13.5px; }
+.post-share a:hover, .post-share button:hover,
+.post-share a:focus-visible, .post-share button:focus-visible { color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 991px) {
+    .post-layout.has-toc { grid-template-columns: 1fr; gap: 20px; max-width: 760px; }
+    .post-toc { position: static; }
+}

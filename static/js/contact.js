@@ -141,12 +141,51 @@
             });
         });
 
+        /* ---------- Steps (without JavaScript the whole form shows at once) ---------- */
+
+        const stages = [...form.querySelectorAll(".ct-stage")];
+        const steps = [...form.querySelectorAll(".ct-progress li")];
+        let current = 0;
+        const stageOf = (el) => Math.max(0, stages.indexOf(el.closest(".ct-stage")));
+
+        const showStage = (i, focus) => {
+            current = Math.max(0, Math.min(stages.length - 1, i));
+            stages.forEach((st, k) => { st.hidden = k !== current; });
+            steps.forEach((li, k) => {
+                li.classList.toggle("is-on", k <= current);
+                li.classList.toggle("is-current", k === current);
+            });
+            if (focus) {
+                const first = stages[current].querySelector("input:not([type=hidden]):not([tabindex='-1']), textarea");
+                first?.focus({ preventScroll: true });
+                form.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+            }
+        };
+
+        if (stages.length > 1) {
+            form.classList.add("is-stepped");
+            // After a server error, open the step that has the first problem
+            const serverError = form.querySelector(".ct-field.has-error");
+            showStage(serverError ? stageOf(serverError) : 0, false);
+
+            form.addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-step]");
+                if (!btn) return;
+                if (btn.dataset.step === "back") { showStage(current - 1, true); return; }
+                const fields = [...stages[current].querySelectorAll("input, textarea")].filter((f) => rules[f.name]);
+                const ok = fields.map(check).every(Boolean);
+                if (ok) showStage(current + 1, true);
+                else fields.find((f) => f.getAttribute("aria-invalid") === "true")?.focus();
+            });
+        }
+
         form.addEventListener("submit", (e) => {
             const fields = Object.keys(rules).map((n) => form.elements[n]).filter(Boolean);
             const results = fields.map(check);
             const firstBad = fields[results.indexOf(false)];
             if (firstBad) {
                 e.preventDefault();
+                if (stages.length > 1) showStage(stageOf(firstBad), false);
                 firstBad.focus();
                 return;
             }

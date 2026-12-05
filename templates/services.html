@@ -130,7 +130,7 @@ Services | Rana Umar Developer
         <div class="sv-services">
             {% for s in service_list %}
             <article class="sv-service hp-spot" data-aos="fade-up" data-aos-delay="{% cycle '0' '80' '160' %}">
-                <span class="hp-tile-icon"><i class="fas {{ s.icon }}" aria-hidden="true"></i></span>
+                <span class="hp-tile-icon"><i class="{{ s.icon }}" aria-hidden="true"></i></span>
                 <h3>{{ s.name }}</h3>
                 <p>{{ s.text }}</p>
                 <ul class="hp-ticks">
@@ -141,7 +141,7 @@ Services | Rana Umar Developer
                     {% if s.estimate %}
                     <a href="{% url 'estimate' %}?type={{ s.estimate }}" class="sv-req">Request a project <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     {% else %}
-                    <a href="{% url 'contact' %}?type={{ s.contact_type }}&amp;subject={{ s.name|urlencode }}#contact-form" class="sv-req">Request a project <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    <a href="{% url 'contact' %}?subject={{ s.name|urlencode }}#contact-form" class="sv-req">Request a project <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     {% endif %}
                     {% if s.projects %}
                     <a href="{% url 'projects' %}?{{ s.projects }}" class="sv-rel">Related projects</a>

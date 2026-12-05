@@ -63,7 +63,7 @@ def knowledge(request):
             "tech": p.tech_list[:4],
             "live": p.live_demo or "",
         }
-        for p in Project.objects.order_by("-featured", "-created_at")[:6]
+        for p in Project.public.order_by("-featured", "-created_at")[:6]
         if p.slug
     ]
 
@@ -91,7 +91,7 @@ def knowledge(request):
         "prices": prices,
         "features": [{"label": f["label"], "price": f["price"]} for f in ESTIMATOR_PRICES["features"]],
         "projects": projects,
-        "project_count": Project.objects.count(),
+        "project_count": Project.public.count(),
         "tech": ["Python", "Django", "JavaScript", "HTML5", "CSS3", "Bootstrap", "Three.js", "SQL"],
     })
 

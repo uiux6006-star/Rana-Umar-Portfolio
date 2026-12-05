@@ -62,29 +62,69 @@
 
 <!-- ================= BODY ================= -->
 
+{% with toc=post.body|article_toc %}
 <section class="py-5">
 
 <div class="container">
 
-{% if post.cover_image %}
-<img src="{{ post.cover_image.url }}" alt="{{ post.title }}" class="post-cover">
-{% endif %}
+<div class="post-layout{% if toc|length > 1 %} has-toc{% endif %}">
 
-<div class="post-body">
-    {{ post.body|article }}
-</div>
+    {% if toc|length > 1 %}
+    <aside class="post-toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+            {% for h in toc %}<li class="lvl{{ h.level }}"><a href="#{{ h.id }}">{{ h.text }}</a></li>{% endfor %}
+        </ol>
+    </aside>
+    {% endif %}
 
+    <div class="post-main">
 
-<div class="post-cta">
-    <h3>Need a website like this for your business?</h3>
-    <p>Tell me what you need. The first consultation is free.</p>
-    <a href="{% url 'contact' %}" class="btn btn-gold">Start Your Project</a>
-    <a href="{% url 'estimate' %}" class="btn btn-outline-gold ms-sm-2 mt-2 mt-sm-0">Estimate The Price</a>
+        {% if post.cover_image %}
+        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" class="post-cover">
+        {% endif %}
+
+        <div class="post-body">
+            {{ post.body|article }}
+        </div>
+
+        {% with url=request.build_absolute_uri %}
+        <div class="post-share" aria-label="Share this article">
+            <span>Share this article</span>
+            <a href="https://wa.me/?text={{ post.title|urlencode }}%20{{ url|urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ url|urlencode }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}&amp;url={{ url|urlencode }}" target="_blank" rel="noopener" aria-label="Share on X"><i class="fab fa-x-twitter"></i></a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
+            <button type="button" class="post-copy" data-url="{{ url }}" aria-label="Copy link"><i class="fas fa-link"></i> <span>Copy link</span></button>
+        </div>
+        {% endwith %}
+
+        <div class="post-cta">
+            <h3>Need a website like this for your business?</h3>
+            <p>Tell me what you need. The first consultation is free.</p>
+            <a href="{% url 'contact' %}" class="btn btn-gold">Start Your Project</a>
+            <a href="{% url 'estimate' %}" class="btn btn-outline-gold ms-sm-2 mt-2 mt-sm-0">Estimate The Price</a>
+        </div>
+
+    </div>
+
 </div>
 
 </div>
 
 </section>
+{% endwith %}
+
+<script>
+document.querySelectorAll(".post-copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        var label = btn.querySelector("span");
+        var done = function () { label.textContent = "Copied!"; setTimeout(function () { label.textContent = "Copy link"; }, 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.url).then(done, done);
+        else done();
+    });
+});
+</script>
 
 </article>
 

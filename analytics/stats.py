@@ -5,7 +5,7 @@ from datetime import timedelta
 from django.db.models import Count
 from django.utils import timezone
 
-from .models import PageView
+from .models import Event, PageView
 
 PAGE_NAMES = {
     "/": "Home",
@@ -103,6 +103,16 @@ def visitor_summary(days=30):
 
     first = PageView.objects.order_by("created_at").values_list("created_at", flat=True).first()
 
+    # Actions and conversion (inquiries come from the real contact form records)
+    from base.models import ContactMessage
+    event_counts = dict(Event.objects.filter(day__gte=start).values_list("name").annotate(n=Count("id")))
+    inquiries = ContactMessage.objects.filter(created_at__date__gte=start).count()
+    visits = _unique_visits(window)
+    actions = [
+        {"key": key, "label": label, "count": event_counts.get(key, 0)}
+        for key, label in Event.NAME_CHOICES if key != "inquiry_sent"
+    ]
+
     return {
         "days": days,
         "has_data": views > 0 or PageView.objects.exists(),
@@ -120,4 +130,7 @@ def visitor_summary(days=30):
         "projects": _bars(projects),
         "sources": _bars(sources),
         "devices": _bars(devices, 3),
+        "actions": actions,
+        "inquiries": inquiries,
+        "conversion": round(inquiries * 100 / visits, 1) if visits else None,
     }

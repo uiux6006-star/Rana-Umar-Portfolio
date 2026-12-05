@@ -32,6 +32,21 @@
     color: var(--accent);
 }
 
+.hero-headline {
+    max-width: 600px;
+    margin: 0 0 12px;
+    color: var(--text);
+    font-family: var(--font-heading);
+    font-size: clamp(19px, 1.7vw, 23px);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -.01em;
+}
+
+@media (max-width: 991px) {
+    .hero-headline { margin-inline: auto; }
+}
+
 .hero-links {
     display: flex;
     flex-wrap: wrap;
@@ -78,6 +93,105 @@
     .hero-links {
         justify-content: center;
     }
+}
+
+
+/* ---------- Talking robot ---------- */
+
+.robot-speech {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: min(330px, 92%);
+    padding: 14px 14px 14px 18px;
+    border: 1px solid rgb(var(--accent-rgb) / .45);
+    border-radius: 18px 18px 18px 6px;
+    background: rgb(var(--surface-rgb) / .92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 40px var(--shadow-color), 0 0 30px rgb(var(--glow-rgb) / .15);
+    opacity: 0;
+    transform: translate(-30%, 8px) scale(.96);
+    transform-origin: bottom left;
+    transition: opacity .4s ease, transform .4s cubic-bezier(.2, .9, .2, 1.1);
+}
+
+.robot-speech.is-on {
+    opacity: 1;
+    transform: translate(-30%, 0) scale(1);
+}
+
+/* Little tail pointing at the robot */
+.robot-speech::after {
+    content: "";
+    position: absolute;
+    left: 26px;
+    bottom: -9px;
+    width: 16px;
+    height: 16px;
+    border-right: 1px solid rgb(var(--accent-rgb) / .45);
+    border-bottom: 1px solid rgb(var(--accent-rgb) / .45);
+    background: rgb(var(--surface-rgb) / .92);
+    transform: rotate(45deg);
+}
+
+.robot-speech-text {
+    flex: 1;
+    min-height: 2.8em;
+    margin: 0;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.robot-voice {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: rgb(var(--accent-rgb) / .12);
+    color: var(--accent);
+    cursor: pointer;
+    transition: background-color .25s, color .25s, transform .25s;
+}
+
+.robot-voice:hover,
+.robot-voice:focus-visible,
+.robot-voice.is-on {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.robot-voice.is-on { animation: robotVoicePulse 1.2s ease-in-out infinite; }
+
+@keyframes robotVoicePulse {
+    50% { box-shadow: 0 0 0 7px rgb(var(--accent-rgb) / .18); }
+}
+
+/* Mouth moves while the robot speaks */
+.robot-figure.is-talking .mouth { animation: robotTalk .22s ease-in-out infinite alternate; }
+
+@keyframes robotTalk {
+    from { transform: translateX(-50%) scaleY(1); }
+    to { transform: translateX(-50%) scaleY(3.2); }
+}
+
+@media (max-width: 575px) {
+    .robot-speech { top: 30px; padding: 12px; }
+    .robot-speech-text { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .robot-speech { transition: none; }
+    .robot-voice.is-on, .robot-figure.is-talking .mouth { animation: none; }
 }
 
 

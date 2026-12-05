@@ -59,6 +59,12 @@ urlpatterns = [
         include('base.urls')
     ),
 
+    # Privacy-friendly event counting (CV downloads, WhatsApp clicks...)
+    path(
+        '',
+        include('analytics.urls')
+    ),
+
 ]
 
 

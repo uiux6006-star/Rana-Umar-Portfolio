@@ -101,8 +101,8 @@ Rana Umar | Full Stack Developer
         "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo-rud-mark.jpg' %}",
         "address": {"@type": "PostalAddress", "addressCountry": "PK"},
         "sameAs": [
-            "https://github.com/uiux6006-star",
-            "https://www.linkedin.com/in/rana-umar-476b19409"{% if social.tiktok %},
+            "{{ social.github }}",
+            "{{ social.linkedin }}"{% if social.tiktok %},
             "{{ social.tiktok }}"{% endif %}
         ],
         "knowsAbout": ["Python", "Django", "Web Development", "E-commerce", "UI Design"]
@@ -316,12 +316,12 @@ Rana Umar | Full Stack Developer
         </button>
 
         <div class="sn-menu-foot">
-            <a href="mailto:uiux6006@gmail.com">uiux6006@gmail.com</a>
+            <a href="mailto:{{ social.email }}">{{ social.email }}</a>
             <span class="sn-menu-social">
-                <a href="https://github.com/uiux6006-star" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/rana-umar-476b19409" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="{{ social.github }}" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="{{ social.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                 {% if social.tiktok %}<a href="{{ social.tiktok }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>{% endif %}
-                <a href="https://wa.me/923238144826" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="{{ social.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
             </span>
         </div>
 
@@ -364,7 +364,7 @@ Rana Umar | Full Stack Developer
                     <a href="{% url 'contact' %}" class="sf-btn sf-btn-primary">
                         Start a project <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
-                    <a href="https://wa.me/923238144826?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
+                    <a href="{{ social.whatsapp }}?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
                        target="_blank" rel="noopener" class="sf-btn">
                         <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
                     </a>
@@ -392,11 +392,11 @@ Rana Umar | Full Stack Developer
                 </p>
 
                 <div class="sf-social" aria-label="Social links">
-                    <a href="https://github.com/uiux6006-star" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                    <a href="https://www.linkedin.com/in/rana-umar-476b19409" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="{{ social.github }}" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="{{ social.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                     {% if social.tiktok %}<a href="{{ social.tiktok }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>{% endif %}
-                    <a href="https://wa.me/923238144826" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                    <a href="mailto:uiux6006@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+                    <a href="{{ social.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:{{ social.email }}" aria-label="Email"><i class="fas fa-envelope"></i></a>
                 </div>
             </div>
 
@@ -420,7 +420,7 @@ Rana Umar | Full Stack Developer
                     <li><a href="{% url 'services' %}">Online stores</a></li>
                     <li><a href="{% url 'services' %}">Custom web apps</a></li>
                     <li><a href="{% url 'leave_review' %}">Leave a review</a></li>
-                    <li><a href="{% static 'cv/Rana_Umar_CV.pdf' %}" download>Download CV</a></li>
+                    <li><a href="{{ site.cv_url }}" download>Download CV</a></li>
                 </ul>
             </nav>
 
@@ -429,7 +429,7 @@ Rana Umar | Full Stack Developer
                 <ul class="sf-contact">
                     <li>
                         <i class="fas fa-envelope" aria-hidden="true"></i>
-                        <a href="mailto:uiux6006@gmail.com">uiux6006@gmail.com</a>
+                        <a href="mailto:{{ social.email }}">{{ social.email }}</a>
                     </li>
                     <li>
                         <i class="fas fa-phone" aria-hidden="true"></i>
@@ -442,7 +442,7 @@ Rana Umar | Full Stack Developer
                         </span>
                     </li>
                 </ul>
-                <span class="sf-available"><span class="sf-dot"></span> Available for freelance</span>
+{% if site.available %}                <span class="sf-available"><span class="sf-dot"></span> Available for freelance</span>{% endif %}
             </div>
 
         </div>
@@ -489,7 +489,7 @@ Rana Umar | Full Stack Developer
 <div class="wa" id="waWidget">
 
     <!-- The button -->
-    <a href="https://wa.me/923238144826?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
+    <a href="{{ social.whatsapp }}?text=Hi%20Rana%2C%20I%20want%20to%20discuss%20a%20website%20project."
        class="wa-btn"
        target="_blank"
        rel="noopener"
@@ -523,6 +523,8 @@ Rana Umar | Full Stack Developer
 <script src="{% vstatic 'js/terminal.js' %}" defer></script>
 
 <script src="{% vstatic 'js/easter.js' %}" defer></script>
+
+<script src="{% vstatic 'js/track.js' %}" defer></script>
 
 
 </body>
